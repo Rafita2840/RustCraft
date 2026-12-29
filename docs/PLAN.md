@@ -9,7 +9,7 @@
 
 ### 0.1 Project facts (from the repo, Nov 2026)
 
-> **Historical:** this is the state before Phase 0. The current versions are in `docs/STATUS.md` (P0.2: Minecraft 1.21.1, Yarn `1.21.1+build.3`, Fabric API `0.107.0+1.21.1`, Loom `1.11.8`; datagen is set up).
+> **Historical:** this is the state before Phase 0. The current versions are in `docs/STATUS.md` (P0.2: Minecraft 1.21.1, Yarn `1.21.1+build.3`, Fabric API `0.116.19+1.21.1`, Loom `1.11.8`; datagen is set up).
 
 | Thing | Value |
 |---|---|

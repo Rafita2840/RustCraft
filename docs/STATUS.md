@@ -16,7 +16,7 @@
 | Task | Done when (PLAN) | Result | Differences from the plan |
 |---|---|---|---|
 | P0.1 Review & commit | Git up to date, status list exists, every problem has a task ID | ✅ | – |
-| P0.2 Version pin | Green build on pinned versions, CI passes | ✅ | Fabric API `0.107.0+1.21.1` (can be bumped to a newer `+1.21.1` build at any time) |
+| P0.2 Version pin | Green build on pinned versions, CI passes | ✅ | Fabric API `0.116.19+1.21.1`, bumped from `0.107.0+1.21.1` so JEI works in the dev client (can be bumped to a newer `+1.21.1` build at any time) |
 | P0.3 Client/server split | No `net.minecraft.client` import in `src/main`, `runServer` starts | ✅ re-checked at the end of Phase 0: no client imports in `src/main` | – |
 | P0.4 DataGen | Only Blockbench models, textures, `fabric.mod.json`/mixins hand-written; reproducible; game looks the same | ✅ | `ModItemTagProvider` and `es_es` are **not created yet**: added by the first task that needs them. `ModDynamicRegistryProvider` was added in P1.1a (dehydration damage type). The planned `radiation_protective` tag is replaced by the `rustcraft:protection` component (P1.7, decided in the Phase 1 review). Vending machine textures renamed in the end-of-Phase-0 cleanup (#18) |
 | P0.5 Registration cleanup | One line + datagen entry per item; tabs fill automatically | ✅ | `ModSounds`, `ModEffects`, `ModComponents`, `ModEntities` and feature packages are deferred to the first task that needs them (`ModDamageTypes`: P1.1a) |
