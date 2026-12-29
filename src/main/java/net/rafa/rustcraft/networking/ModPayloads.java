@@ -13,6 +13,8 @@ public final class ModPayloads {
         // Client -> server
         VendingTradePacket.registerPayload();
         VendingTradePacket.registerReceiver();
+        DrinkWaterC2SPayload.registerPayload();
+        DrinkWaterC2SPayload.registerReceiver();
 
         // Server -> client
         PayloadTypeRegistry.playS2C().register(PlayerStatsSyncS2CPayload.PAYLOAD_ID, PlayerStatsSyncS2CPayload.CODEC);

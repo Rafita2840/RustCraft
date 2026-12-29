@@ -27,6 +27,7 @@ public final class RustConfig {
     private static RustConfig instance = new RustConfig();
 
     public Thirst thirst = new Thirst();
+    public Drinking drinking = new Drinking();
     public Gamma gamma = new Gamma();
 
     public static final class Thirst {
@@ -56,6 +57,27 @@ public final class RustConfig {
         public float dehydrationDamage = 1.0f;
         /** Ticks between two dehydration hits (80 = 4 s, the same as vanilla starvation). */
         public int dehydrationDamageInterval = 80;
+    }
+
+    public static final class Drinking {
+        /** Thirst restored by one sip of fresh water (2 = one droplet). */
+        public int freshThirst = 2;
+        /** Hydration saturation added by one sip of fresh water. */
+        public float freshSaturation = 0f;
+        /** Thirst restored by one sip of purified water. */
+        public int purifiedThirst = 2;
+        /** Hydration saturation added by one sip of purified water: it keeps the bar from dropping for longer. */
+        public float purifiedSaturation = 2f;
+        /** Thirst restored by one sip of salt water. */
+        public int saltThirst = 1;
+        /** Exhaustion added by one sip of salt water. With the default limit of 5000 this costs 2 thirst for 1 gained, so a sip is a net loss. Each whole limit costs one thirst, the rest is dropped. */
+        public float saltExhaustion = 10000f;
+        /** Ticks between two sips taken straight from the world (sneak + right-click on water with an empty hand). */
+        public int worldSipCooldownTicks = 10;
+        /** Sips in a bottle. */
+        public int bottleSips = 4;
+        /** Sips in a jug. */
+        public int jugSips = 10;
     }
 
     public static final class Gamma {
@@ -109,6 +131,7 @@ public final class RustConfig {
         }
         // Sections missing from the file come back as null
         if (parsed.thirst == null) parsed.thirst = new Thirst();
+        if (parsed.drinking == null) parsed.drinking = new Drinking();
         if (parsed.gamma == null) parsed.gamma = new Gamma();
         parsed.clamp();
         return parsed;
@@ -140,6 +163,15 @@ public final class RustConfig {
         thirst.netherMultiplier = Math.max(0f, thirst.netherMultiplier);
         thirst.dehydrationDamage = Math.max(0f, thirst.dehydrationDamage);
         thirst.dehydrationDamageInterval = Math.max(1, thirst.dehydrationDamageInterval);
+        drinking.freshThirst = Math.max(0, drinking.freshThirst);
+        drinking.freshSaturation = Math.max(0f, drinking.freshSaturation);
+        drinking.purifiedThirst = Math.max(0, drinking.purifiedThirst);
+        drinking.purifiedSaturation = Math.max(0f, drinking.purifiedSaturation);
+        drinking.saltThirst = Math.max(0, drinking.saltThirst);
+        drinking.saltExhaustion = Math.max(0f, drinking.saltExhaustion);
+        drinking.worldSipCooldownTicks = Math.max(1, drinking.worldSipCooldownTicks);
+        drinking.bottleSips = Math.max(1, drinking.bottleSips);
+        drinking.jugSips = Math.max(1, drinking.jugSips);
         gamma.maxGamma = Math.max(0f, Math.min(gamma.maxGamma, 1f));
     }
 }

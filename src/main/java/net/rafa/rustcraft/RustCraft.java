@@ -9,8 +9,10 @@ import net.rafa.rustcraft.config.ConfigSync;
 import net.rafa.rustcraft.config.ModGameRules;
 import net.rafa.rustcraft.config.RustConfig;
 import net.rafa.rustcraft.data.ModAttachments;
+import net.rafa.rustcraft.data.ModComponents;
 import net.rafa.rustcraft.data.PlayerDataEvents;
 import net.rafa.rustcraft.thirst.PlayerTickHandler;
+import net.rafa.rustcraft.thirst.WorldDrinking;
 import net.rafa.rustcraft.item.ModGroups;
 import net.rafa.rustcraft.item.ModItems;
 import net.rafa.rustcraft.networking.ModPayloads;
@@ -28,6 +30,8 @@ public class RustCraft implements ModInitializer {
         RustConfig.load();
         ModGameRules.init();
 
+        ModComponents.register();
+
         // Items and blocks first: the creative tabs are filled from what they registered
         ModItems.registerModItems();
         ModBlocks.registerModBlocks();
@@ -36,6 +40,7 @@ public class RustCraft implements ModInitializer {
         ModScreenHandlers.registerScreenHandlers();
 
         PlayerTickHandler.register();
+        WorldDrinking.register();
 
         ModPayloads.register();
         ConfigSync.register();

@@ -75,6 +75,16 @@ public class ModModelProvider extends FabricModelProvider {
         gen.register(ModItems.BLUEPRINT_STAIRS, Models.GENERATED);
         gen.register(ModItems.BLUEPRINT_WALL, Models.GENERATED);
 
+        // Water containers (textures are placeholders, see STATUS.md)
+        gen.register(ModItems.EMPTY_BOTTLE, Models.GENERATED);
+        gen.register(ModItems.EMPTY_JUG, Models.GENERATED);
+        gen.register(ModItems.FRESH_WATER_BOTTLE, Models.GENERATED);
+        gen.register(ModItems.SALT_WATER_BOTTLE, Models.GENERATED);
+        gen.register(ModItems.PURIFIED_WATER_BOTTLE, Models.GENERATED);
+        gen.register(ModItems.FRESH_WATER_JUG, Models.GENERATED);
+        gen.register(ModItems.SALT_WATER_JUG, Models.GENERATED);
+        gen.register(ModItems.PURIFIED_WATER_JUG, Models.GENERATED);
+
         // Hazmat suit (textures are still missing, see STATUS.md #15)
         gen.register(ModItems.HAZMAT_SUIT_HELMET, Models.GENERATED);
         gen.register(ModItems.HAZMAT_SUIT_CHESTPLATE, Models.GENERATED);

@@ -18,7 +18,12 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.network.PacketByteBuf;
 import net.rafa.rustcraft.data.DisplayedStats;
 import net.rafa.rustcraft.data.RustPlayerData;
+import net.minecraft.item.ItemStack;
+import net.rafa.rustcraft.data.ModComponents;
+import net.rafa.rustcraft.item.ModItems;
+import net.rafa.rustcraft.item.custom.WaterContainerItem;
 import net.rafa.rustcraft.thirst.ThirstMath;
+import net.rafa.rustcraft.thirst.WaterType;
 import net.rafa.rustcraft.util.HudLayout;
 import net.rafa.rustcraft.util.ModTags;
 
@@ -184,6 +189,81 @@ public class RustCraftGameTests implements FabricGameTest {
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
         DisplayedStats.CODEC.encode(buf, a.displayed());
         checkEquals(a.displayed(), DisplayedStats.CODEC.decode(buf), "codec round trip");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void freshSipRestoresThirstAndNeverGoesAboveMax(TestContext context) {
+        RustConfig config = new RustConfig();
+        RustPlayerData result = ThirstMath.sip(new RustPlayerData(10, 100f), WaterType.FRESH, config.drinking, 5000);
+        checkEquals(12, result.thirst(), "fresh sip");
+        checkEquals(0f, result.hydration(), "fresh water gives no saturation");
+        checkEquals(100f, result.thirstExhaustion(), "exhaustion is kept");
+        checkEquals(RustPlayerData.MAX_THIRST,
+                ThirstMath.sip(new RustPlayerData(19, 0), WaterType.FRESH, config.drinking, 5000).thirst(), "capped");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void purifiedSipFillsSaturationButNeverAboveThirst(TestContext context) {
+        RustConfig config = new RustConfig();
+        RustPlayerData result = ThirstMath.sip(new RustPlayerData(10, 0), WaterType.PURIFIED, config.drinking, 5000);
+        checkEquals(12, result.thirst(), "purified sip");
+        checkEquals(2f, result.hydration(), "purified saturation");
+        RustPlayerData nearFull = ThirstMath.sip(new RustPlayerData(20, 0, 19f), WaterType.PURIFIED, config.drinking, 5000);
+        checkEquals(20f, nearFull.hydration(), "saturation is capped at thirst");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void saltSipIsANetLoss(TestContext context) {
+        RustConfig config = new RustConfig();
+        RustPlayerData result = ThirstMath.sip(new RustPlayerData(10, 0), WaterType.SALT, config.drinking, 5000);
+        checkEquals(9, result.thirst(), "1 gained, 2 lost");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void hydrationSaturationIsUsedBeforeThirst(TestContext context) {
+        RustPlayerData result = ThirstMath.applyDrain(new RustPlayerData(10, 4900, 3f), 200, 5000);
+        checkEquals(10, result.thirst(), "thirst is kept while saturated");
+        checkEquals(2f, result.hydration(), "one unit of saturation used");
+        RustPlayerData empty = ThirstMath.applyDrain(new RustPlayerData(10, 4900, 0f), 200, 5000);
+        checkEquals(9, empty.thirst(), "thirst drops without saturation");
+        checkEquals(5, new RustPlayerData(10, 0, 8f).withThirst(5).thirst(), "thirst changed");
+        checkEquals(5f, new RustPlayerData(10, 0, 8f).withThirst(5).hydration(), "saturation follows thirst down");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void hydrationSaturationIsSavedAndOldSavesGetZero(TestContext context) {
+        RustPlayerData original = new RustPlayerData(7, 12.5f, 3f);
+        JsonElement saved = RustPlayerData.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
+        checkEquals(original, RustPlayerData.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow(), "round trip");
+        RustPlayerData old = RustPlayerData.CODEC.parse(JsonOps.INSTANCE,
+                JsonParser.parseString("{\"thirst\": 8, \"thirst_exhaustion\": 100}")).getOrThrow();
+        checkEquals(0f, old.hydration(), "old save has no saturation");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void oceanAndBeachWaterIsSaltAndEverythingElseIsFresh(TestContext context) {
+        checkEquals(WaterType.SALT, WaterType.ofBiome(true), "ocean or beach");
+        checkEquals(WaterType.FRESH, WaterType.ofBiome(false), "river, lake, swamp...");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void waterContainersAreFullWithoutTheComponent(TestContext context) {
+        WaterContainerItem bottle = (WaterContainerItem) ModItems.FRESH_WATER_BOTTLE;
+        ItemStack stack = new ItemStack(bottle);
+        checkEquals(bottle.capacity(), bottle.amount(stack), "no component = full");
+        stack.set(ModComponents.WATER_AMOUNT, 2);
+        checkEquals(2, bottle.amount(stack), "component = sips left");
+        stack.set(ModComponents.WATER_AMOUNT, 99);
+        checkEquals(bottle.capacity(), bottle.amount(stack), "never above capacity");
+        check(((WaterContainerItem) ModItems.FRESH_WATER_JUG).capacity() > bottle.capacity(), "jugs hold more");
+        checkEquals(ModItems.SALT_WATER_JUG, ModItems.waterContainer(WaterType.SALT, true), "item of a water type");
         context.complete();
     }
 }

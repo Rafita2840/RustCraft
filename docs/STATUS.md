@@ -32,11 +32,11 @@ Phase 1 was reviewed on 17 Nov 2026 and split into **1A** (for M2) and **1B** (n
 
 | Task | Part | Result | Notes |
 |---|---|---|---|
-| P1.1a Thirst: drain signals, multipliers, dehydration | 1A | ⬜ code written, waiting for build + datagen + tests | Not moved to a `thirst/` package yet (see task log) |
-| P1.1b Thirst: HUD, sprint block, game-rule sync | 1A | ⬜ code written, waiting for build + tests | Creates the client mixin config and the general stat sync |
+| P1.1a Thirst: drain signals, multipliers, dehydration | 1A | ✅ | Moved to the `thirst/` package (IDE refactor) |
+| P1.1b Thirst: HUD, sprint block, game-rule sync | 1A | ✅ | Created the client mixin config and the general stat sync. CI passed |
 | P1.3 Low gamma | 1A | – | |
 | P1.7 Protection component | 1A | – | Creates `ModComponents` |
-| P1.2a World drinking & containers | 1A | – | Includes hydration saturation (moved from P1.1) |
+| P1.2a World drinking & containers | 1A | ⬜ code written, waiting for datagen + build + tests | Hydration saturation, sneak + use on water, bottles and jugs. Placeholder item textures. Vanilla water bottle is handled with the hydration component in P1.4 |
 | P1.4 Food (core) | 1A | – | Foods with sources in later phases are added by those tasks |
 | P1.2b, P1.5, P1.6, P1.8–P1.11 | 1B | – | |
 
@@ -53,7 +53,10 @@ Phase 1 was reviewed on 17 Nov 2026 and split into **1A** (for M2) and **1B** (n
 | **Building blocks** (wood/stone/metal/HQM + centers) | ⚠️ | ✅ | All `strength(-1)`: unbreakable, but explosion resistance is 0 (#8) | P4.3 |
 | **Buildable grass / sand blocks** | ✅ | ⬜ | – | – |
 | **Hazmat suit** (4 pieces) | ⚠️ | ✅ textures | No radiation protection yet | P1.7 |
-| **Drinkable block** (debug) | ✅ | ✅ | Sneak + use adds thirst. Stays a debug block until real water exists | P1.2 |
+| **Drinkable block** (debug) | ✅ | ✅ | Sneak + use adds thirst. Creative tab only: no recipe, no loot table, so survival players can't get one | P1.2a |
+| **Water: world sips** | ✅ (P1.2a) | ⬜ | Sneak + hold use on water with empty hands, C2S payload checked by the server (hands, cooldown, own raycast). Ocean/beach biomes are salt, the rest fresh | P1.2a |
+| **Water: containers** | ✅ (P1.2a) | ⬜ | Empty/fresh/salt/purified bottle and jug (8 items, `rustcraft:water_amount` component, bar under the item, tooltip). Empty ones fill at a water source. Purified has no source until P1.2b | P1.2a |
+| **Hydration saturation** | ✅ (P1.2a) | ⬜ | Hidden buffer in `RustPlayerData`, used before thirst drops, never above thirst, not synced. Purified water fills it | P1.2a |
 | **Crate** (9 slots) | ⚠️ | ⬜ | No loot table or refill. Screen title is hard-coded English (#29) | P5.1 |
 | **Vending machine** | ⚠️ | ⚠️ | Model, item model and GUI texture work. **Trading doesn't work** (#26) | P6.1 |
 | **Thirst – storage / sync** | ✅ | ✅ | Fabric data attachment; one sync packet, only when the value changes | – |
@@ -65,7 +68,7 @@ Phase 1 was reviewed on 17 Nov 2026 and split into **1A** (for M2) and **1B** (n
 | **Creative tabs** | ✅ | ✅ | Filled automatically from `ModCategory` | – |
 | **DataGen** | ✅ | ✅ | CI fails if `src/main/generated` is stale | – |
 | **Config & game rules** | ✅ | ✅ | `config/rustcraft.json`, `/rustcraft reload`, `rustcraftThirstEnabled` | – |
-| **Debug commands** | ✅ | ✅ | `/rustcraft reload`, `stats get`, `stats set thirst` | – |
+| **Debug commands** | ✅ | ✅ | `/rustcraft reload`, `stats get` (also shows hydration saturation), `stats set thirst` | – |
 | **Game tests** | ✅ | ✅ 9/9 | `./gradlew runGametest`, also in CI | – |
 | **Dedicated server** | ✅ | ✅ (P0.3) | CI boots it on every push | – |
 
@@ -78,7 +81,7 @@ Phase 1 was reviewed on 17 Nov 2026 and split into **1A** (for M2) and **1B** (n
 | 3 | Thirst started at 0, respawn 10, max 20 | ✅ fixed: start 20, respawn 10, configurable | P0.6, P0.7 |
 | 4 | Saturation packet every tick | ✅ fixed (removed) | P0.6 |
 | 5 | Speed thresholds don't match real speeds; jumping not detected | ✅ fixed (position change + jump stat) | P1.1a |
-| 6 | Thirst 0 does nothing; only the debug block gives water | ⚠️ dehydration damage added; water still debug-only | P1.1a, P1.2a |
+| 6 | Thirst 0 does nothing; only the debug block gives water | ✅ dehydration damage (P1.1a); ⬜ real water added in P1.2a, verify in game | P1.1a, P1.2a |
 | 7 | HUD overlaps air bubbles / mount health | ⬜ fixed in P1.1b, verify in game | P1.1b |
 | 8 | `strength(-1)` → zero explosion resistance | ❌ open | P4.3 |
 | 9 | `wooden_building_stairs` without assets; blueprints missing from tab | ✅ stairs removed (P0.4); tab: decision (P0.5) | P0.4, P0.5 |
@@ -179,3 +182,13 @@ Result: ⬜ pending (`runDatagen`, `build`, `runGametest`, in-game check).
 - New client mixin config `rustcraft.client.mixins.json` (`src/client/resources`), registered in `fabric.mod.json` for the client environment.
 - Tests: sprint rule, `HudLayout`, displayed stats equality and codec.
 - Follow-up: the thirst bar keeps its row; the air bubbles move one row above it (`InGameHudMixin`, `@ModifyVariable` on the row y at the "air" step). The bar is now drawn from the end of `renderStatusBars` instead of `HudRenderCallback`, so it is in the main HUD layer and the chat draws over it. `StatusHud` is now a static helper.
+
+## P1.2a log
+- `RustPlayerData.hydration` (float, saved as `hydration_saturation`, old saves get 0). `ThirstMath.applyDrain` uses saturation before thirst, one unit per exhaustion limit; `ThirstMath.sip` applies one sip of a `WaterType`.
+- `thirst/WaterType` (fresh, salt, purified; ocean and beach biomes are salt), `thirst/Hydration` (the one place a sip changes stats), `thirst/WorldDrinking` (server checks) + `networking/DrinkWaterC2SPayload` + `client/WorldDrinkingClient`.
+- `data/ModComponents.WATER_AMOUNT` (first mod component type, P1.7 and P1.4 add theirs there). Items: `empty_bottle`, `empty_jug`, `{fresh,salt,purified}_water_{bottle,jug}`; `WaterContainerItem` and `EmptyWaterContainerItem`. Datagen models and lang added.
+- Config `drinking` section: sip values per water type, salt exhaustion (10000 = net loss of 1 thirst per sip), world sip cooldown, bottle/jug sips (4 and 10).
+- Textures are **placeholders** generated by a script (16x16): replace them with the real ones.
+- **Not done:** vanilla water bottle counts as fresh (P1.4, with the shared hydration path); a full container can't be topped up from a partial one; the server doesn't stop a drinking animation that would waste a sip on a full bar.
+
+Result: ⬜ pending (`runDatagen`, `build`, `runGametest`, in-game check).

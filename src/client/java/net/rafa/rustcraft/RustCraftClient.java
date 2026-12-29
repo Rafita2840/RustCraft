@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.rafa.rustcraft.client.ClientPlayerStats;
 import net.rafa.rustcraft.client.ClientServerConfig;
+import net.rafa.rustcraft.client.WorldDrinkingClient;
 import net.rafa.rustcraft.networking.PlayerStatsSyncS2CPayload;
 import net.rafa.rustcraft.networking.ServerConfigSyncS2CPayload;
 import net.rafa.rustcraft.screen.ModScreenHandlers;
@@ -28,6 +29,7 @@ public class RustCraftClient implements ClientModInitializer {
             ClientPlayerStats.reset();
             ClientServerConfig.reset();
         });
+        WorldDrinkingClient.register();
         HandledScreens.register(ModScreenHandlers.CRATE_SCREEN_HANDLER, DefaultCrateScreen::new);
         HandledScreens.register(ModScreenHandlers.VENDING_MACHINE_SCREEN_HANDLER, VendingMachineScreen::new);
     }

@@ -50,13 +50,50 @@ public final class ThirstMath {
         return thirst >= MIN_THIRST_TO_SPRINT;
     }
 
-    /** Adds drain to the counter. When it reaches the limit, thirst drops by 1 (never below 0) and the counter resets. */
+    /**
+     * Adds drain to the counter. Each time it reaches the limit, one unit of hydration saturation is used up if there
+     * is any, otherwise thirst drops by 1 (never below 0). A drain of several limits at once (salt water) takes
+     * several units. The counter resets after the drop.
+     */
     public static RustPlayerData applyDrain(RustPlayerData data, float drain, int exhaustionLimit) {
         float exhaustion = data.thirstExhaustion() + drain;
-        if (exhaustion >= exhaustionLimit) {
-            return data.withThirst(data.thirst() - 1).withThirstExhaustion(0);
+        if (exhaustion < exhaustionLimit) {
+            return data.withThirstExhaustion(exhaustion);
         }
-        return data.withThirstExhaustion(exhaustion);
+        int steps = (int) (exhaustion / exhaustionLimit);
+        RustPlayerData result = data;
+        for (int i = 0; i < steps; i++) {
+            if (result.hydration() >= 1f) {
+                result = result.withHydration(result.hydration() - 1f);
+            } else {
+                result = result.withHydration(0f).withThirst(result.thirst() - 1);
+            }
+        }
+        return result.withThirstExhaustion(0);
+    }
+
+    /** What one sip does: thirst, hydration saturation (never above the new thirst) and, for salt water, exhaustion. */
+    public static RustPlayerData sip(RustPlayerData data, WaterType type, RustConfig.Drinking config, int exhaustionLimit) {
+        int thirstGain;
+        float saturationGain = 0f;
+        float exhaustionGain = 0f;
+        switch (type) {
+            case FRESH -> {
+                thirstGain = config.freshThirst;
+                saturationGain = config.freshSaturation;
+            }
+            case PURIFIED -> {
+                thirstGain = config.purifiedThirst;
+                saturationGain = config.purifiedSaturation;
+            }
+            default -> {
+                thirstGain = config.saltThirst;
+                exhaustionGain = config.saltExhaustion;
+            }
+        }
+        RustPlayerData result = data.withThirst(data.thirst() + thirstGain);
+        result = result.withHydration(result.hydration() + saturationGain);
+        return exhaustionGain > 0f ? applyDrain(result, exhaustionGain, exhaustionLimit) : result;
     }
 
     /**
