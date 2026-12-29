@@ -127,6 +127,9 @@ public class ModLangProvider extends FabricLanguageProvider {
         builder.add("tooltip.rustcraft.tool.hold_shift", "Hold %s for information");
         builder.add("tooltip.rustcraft.tool.hold_control", "Hold %s for controls");
 
+        // ── Video settings ─────────────────────────────────────
+        builder.add("options.rustcraft.gamma_limited", "This server limits brightness to %s%%. Higher settings have no effect here. Your own setting is kept for other worlds.");
+
         // ── GUI ────────────────────────────────────────────────
         builder.add("gui.rustcraft.vending_machine.buy", "BUY");
         builder.add("gui.rustcraft.vending_machine.out_of_stock", "Out of stock");

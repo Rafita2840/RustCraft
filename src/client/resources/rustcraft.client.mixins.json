@@ -4,7 +4,9 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"ClientPlayerEntityMixin",
-		"InGameHudMixin"
+		"InGameHudMixin",
+		"LightmapTextureManagerMixin",
+		"SimpleOptionAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -40,7 +40,7 @@ data attachment. Change them only through `data/PlayerStats`: it syncs the clien
 
 ### Config, game rules and debug commands
 
-- `config/rustcraft.json` (in the run folder): balance values such as thirst drain. Created on first start.
+- `config/rustcraft.json` (in the run folder): balance values such as thirst drain and the brightness limit (`gamma`). Created on first start.
 - `/gamerule rustcraftThirstEnabled true|false`: per-world switch.
 - `/rustcraft reload`: re-read the config without restarting.
 - `/rustcraft stats get <player>` and `/rustcraft stats set thirst <0-20> [player]`.

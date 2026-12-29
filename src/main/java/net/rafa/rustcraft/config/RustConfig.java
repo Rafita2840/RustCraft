@@ -81,10 +81,10 @@ public final class RustConfig {
     }
 
     public static final class Gamma {
-        /** Limit how bright players can set the gamma slider. Enforced by P1.3, off until then. */
-        public boolean forceLow = false;
-        /** Highest gamma allowed while {@code forceLow} is on (0.0 to 1.0). */
-        public float maxGamma = 0.5f;
+        /** Limit how bright players can make the game, so nights and caves stay dark. Their own setting is not changed. */
+        public boolean forceLow = true;
+        /** Highest gamma allowed while {@code forceLow} is on (0.0 = "Moody" to 1.0 = "Bright"; vanilla starts at 0.5). */
+        public float maxGamma = 0f;
     }
 
     public static RustConfig get() {

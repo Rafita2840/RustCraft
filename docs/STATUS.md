@@ -21,7 +21,7 @@
 | P0.4 DataGen | Only Blockbench models, textures, `fabric.mod.json`/mixins hand-written; reproducible; game looks the same | ✅ | `ModItemTagProvider` and `es_es` are **not created yet**: added by the first task that needs them. `ModDynamicRegistryProvider` was added in P1.1a (dehydration damage type). The planned `radiation_protective` tag is replaced by the `rustcraft:protection` component (P1.7, decided in the Phase 1 review). Vending machine textures renamed in the end-of-Phase-0 cleanup (#18) |
 | P0.5 Registration cleanup | One line + datagen entry per item; tabs fill automatically | ✅ | `ModSounds`, `ModEffects`, `ModComponents`, `ModEntities` and feature packages are deferred to the first task that needs them (`ModDamageTypes`: P1.1a) |
 | P0.6 Player data | Thirst survives relog, death, dimension change; no packets while unchanged | ✅ client | Old NBT thirst is **not migrated** (unreleased mod). Own sync payload instead of attachment auto-sync. Death handled with `COPY_FROM` instead of `copyOnDeath()` so respawn can reset to a different value |
-| P0.7 Config & gamerules | Thirst rates and gamma toggle come from config | ✅ | Game rule is `rustcraftThirstEnabled` (a colon can't be typed in `/gamerule`). Gamma is only stored and synced; P1.3 enforces it |
+| P0.7 Config & gamerules | Thirst rates and gamma toggle come from config | ✅ | Game rule is `rustcraftThirstEnabled` (a colon can't be typed in `/gamerule`). Gamma was only stored and synced here; P1.3 enforces it |
 | P0.8 Dev tooling | Every stat settable by command; ≥5 game tests in CI | ✅ 9/9 tests pass locally, CI step added | `loot roll`, `building grid show`, `spawn crate` not added (nothing to use them yet: P5.3 / P4.1; vanilla `/loot` and `/give` work meanwhile). No trade or inventory-consumption tests (P6.1 / P4.1). No test world template or Mod Menu (optional) |
 
 **Still to confirm by the owner:** CI is green on GitHub for the last runs (not visible from Claude's side), a dedicated server run since P0.6 (`runServer`, or the CI boot step), and the invalid-JSON case of `/rustcraft reload`.
@@ -34,7 +34,7 @@ Phase 1 was reviewed on 17 Nov 2026 and split into **1A** (for M2) and **1B** (n
 |---|---|---|---|
 | P1.1a Thirst: drain signals, multipliers, dehydration | 1A | ✅ | Moved to the `thirst/` package (IDE refactor) |
 | P1.1b Thirst: HUD, sprint block, game-rule sync | 1A | ✅ | Created the client mixin config and the general stat sync. CI passed |
-| P1.3 Low gamma | 1A | – | |
+| P1.3 Low gamma | 1A | ⬜ code written, waiting for the in-game check | On by default, limit 0% ("Moody"). Existing `config/rustcraft.json` files keep their old values |
 | P1.7 Protection component | 1A | – | Creates `ModComponents` |
 | P1.2a World drinking & containers | 1A | ⬜ code written, waiting for datagen + build + tests | Hydration saturation, sneak + use on water, bottles and jugs. Placeholder item textures. Vanilla water bottle is handled with the hydration component in P1.4 |
 | P1.4 Food (core) | 1A | – | Foods with sources in later phases are added by those tasks |
@@ -64,7 +64,7 @@ Phase 1 was reviewed on 17 Nov 2026 and split into **1A** (for M2) and **1B** (n
 | **Thirst – start / respawn values** | ✅ | ✅ | Start 20, respawn 10, both in `config/rustcraft.json` | – |
 | **Thirst – consequences** | ⚠️ | ⬜ | Dehydration damage done (P1.1a, starvation difficulty rule). Sprint block below 3 droplets done on the client (P1.1b, not enforced by the server) | P1.1b |
 | **Thirst – HUD** | ⚠️ | ⚠️ | Overlaps air bubbles and mount health (#7); still shown when `rustcraftThirstEnabled` is false (#32) | P1.1b, P1.9 |
-| **Low gamma** | ⚠️ | – | `gamma.forceLow` / `maxGamma` stored and synced, not enforced | P1.3 |
+| **Low gamma** | ✅ (P1.3) | ⬜ | `gamma.forceLow` / `maxGamma` limit the brightness the lightmap uses. The player's own setting is not changed; the slider shows a tooltip | P1.3 |
 | **Creative tabs** | ✅ | ✅ | Filled automatically from `ModCategory` | – |
 | **DataGen** | ✅ | ✅ | CI fails if `src/main/generated` is stale | – |
 | **Config & game rules** | ✅ | ✅ | `config/rustcraft.json`, `/rustcraft reload`, `rustcraftThirstEnabled` | – |
@@ -193,3 +193,12 @@ Result: ⬜ pending (`runDatagen`, `build`, `runGametest`, in-game check).
 - **Not done:** vanilla water bottle counts as fresh (P1.4, with the shared hydration path); a full container can't be topped up from a partial one; the server doesn't stop a drinking animation that would waste a sip on a full bar.
 
 Result: ⬜ pending (`runDatagen`, `build`, `runGametest`, in-game check).
+
+## P1.3 log
+- `LightmapTextureManagerMixin` limits the gamma value the lightmap reads (`GammaLimit.apply`, only ever lowers it). The option and `options.txt` are never changed, so the player's own brightness is back after leaving. Night vision and the darkness effect scale are not touched.
+- `GammaTooltip` adds a tooltip to the brightness slider while the limit is on (through `SimpleOptionAccessor`).
+- Config defaults changed: `gamma.forceLow` `false` → `true`, `gamma.maxGamma` `0.5` → `0` (vanilla "Moody"; 0.5 is vanilla's own default, so it would not make anything darker for most players). **An existing `config/rustcraft.json` keeps its old values**: edit the `gamma` section and run `/rustcraft reload`.
+- Tests: 23 → 24 (gamma limit), config defaults test updated.
+- **Not done:** the limit is applied by the client, so a modified client can still get around it. Mods that replace the video settings screen may not show the tooltip.
+
+Result: ⬜ in-game check pending.
