@@ -742,7 +742,15 @@ Make a list of every missing or placeholder texture, model and sound. Keep a con
 Add `en_us` (complete) and `es_es` via `FabricLanguageProvider`. Every text goes through translation keys.
 
 ### P9.4 – Compatibility & performance
-Test with Sodium, Iris, ModMenu, REI/EMI (a recipe plugin for the workbench recipe type and the recycler), and Jade/WTHIT (show building HP and grade). Profile the per-player tick handlers (thirst, radiation, cold) with Spark. Batch them every 10–20 ticks instead of every tick.
+- **JEI integration:** a JEI plugin that shows what JEI can't pick up by itself. Normal crafting recipes already appear without a plugin.
+  - Add the JEI API as a compile-only dependency and register the plugin in the client source set through the `jei_mod_plugin` entrypoint. JEI stays **optional**: the mod must run without it, on client and server.
+  - **Workbench category** (P2.6): every `rustcraft:workbench_crafting` recipe with its required tier, and the three workbenches as catalysts.
+  - **Recycler category** (P2.9): input item → outputs with their chances. The recycling JSON (P2.5) must be synced to the client for this.
+  - **Rust furnace and refinery** (P2.8): a category for each one that ends up with its own recipe type.
+  - **Done when:** looking up an item in JEI on a dedicated server shows its workbench recipes and recycler outputs, and the game starts without JEI installed.
+  - **Depends on:** P2.6, P2.8, P2.9
+- **Other mods:** test with Sodium, Iris, ModMenu, REI/EMI (the same recipe categories, after JEI) and Jade/WTHIT (show building HP and grade).
+- **Performance:** profile the per-player tick handlers (thirst, radiation, cold) with Spark. Batch them every 10–20 ticks instead of every tick.
 
 ### P9.5 – Release
 Fill in the README (features, screenshots, required dependencies), CHANGELOG, a Modrinth/CurseForge page, versioning (`0.x` until feature-complete), and automated publishing from CI on tag (e.g. `mc-publish` GitHub Action). Write a wiki or `docs/` page per feature.
