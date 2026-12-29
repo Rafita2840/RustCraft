@@ -18,7 +18,19 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.network.PacketByteBuf;
 import net.rafa.rustcraft.data.DisplayedStats;
 import net.rafa.rustcraft.data.RustPlayerData;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
+import net.rafa.rustcraft.data.ModComponents;
+import net.rafa.rustcraft.item.ModItems;
+import net.rafa.rustcraft.item.custom.WaterContainerItem;
 import net.rafa.rustcraft.thirst.ThirstMath;
+import net.rafa.rustcraft.thirst.WaterType;
 import net.rafa.rustcraft.util.HudLayout;
 import net.rafa.rustcraft.util.ModTags;
 
@@ -184,6 +196,104 @@ public class RustCraftGameTests implements FabricGameTest {
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
         DisplayedStats.CODEC.encode(buf, a.displayed());
         checkEquals(a.displayed(), DisplayedStats.CODEC.decode(buf), "codec round trip");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void freshSipRestoresThirstAndNeverGoesAboveMax(TestContext context) {
+        RustConfig config = new RustConfig();
+        RustPlayerData result = ThirstMath.sip(new RustPlayerData(10, 100f), WaterType.FRESH, config.drinking, 5000);
+        checkEquals(12, result.thirst(), "fresh sip");
+        checkEquals(0f, result.hydration(), "fresh water gives no saturation");
+        checkEquals(100f, result.thirstExhaustion(), "exhaustion is kept");
+        checkEquals(RustPlayerData.MAX_THIRST,
+                ThirstMath.sip(new RustPlayerData(19, 0), WaterType.FRESH, config.drinking, 5000).thirst(), "capped");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void purifiedSipFillsSaturationButNeverAboveThirst(TestContext context) {
+        RustConfig config = new RustConfig();
+        RustPlayerData result = ThirstMath.sip(new RustPlayerData(10, 0), WaterType.PURIFIED, config.drinking, 5000);
+        checkEquals(12, result.thirst(), "purified sip");
+        checkEquals(2f, result.hydration(), "purified saturation");
+        RustPlayerData nearFull = ThirstMath.sip(new RustPlayerData(20, 0, 19f), WaterType.PURIFIED, config.drinking, 5000);
+        checkEquals(20f, nearFull.hydration(), "saturation is capped at thirst");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void saltSipIsANetLoss(TestContext context) {
+        RustConfig config = new RustConfig();
+        RustPlayerData result = ThirstMath.sip(new RustPlayerData(10, 0), WaterType.SALT, config.drinking, 5000);
+        checkEquals(9, result.thirst(), "1 gained, 2 lost");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void hydrationSaturationIsUsedBeforeThirst(TestContext context) {
+        RustPlayerData result = ThirstMath.applyDrain(new RustPlayerData(10, 4900, 3f), 200, 5000);
+        checkEquals(10, result.thirst(), "thirst is kept while saturated");
+        checkEquals(2f, result.hydration(), "one unit of saturation used");
+        RustPlayerData empty = ThirstMath.applyDrain(new RustPlayerData(10, 4900, 0f), 200, 5000);
+        checkEquals(9, empty.thirst(), "thirst drops without saturation");
+        checkEquals(5, new RustPlayerData(10, 0, 8f).withThirst(5).thirst(), "thirst changed");
+        checkEquals(5f, new RustPlayerData(10, 0, 8f).withThirst(5).hydration(), "saturation follows thirst down");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void hydrationSaturationIsSavedAndOldSavesGetZero(TestContext context) {
+        RustPlayerData original = new RustPlayerData(7, 12.5f, 3f);
+        JsonElement saved = RustPlayerData.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
+        checkEquals(original, RustPlayerData.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow(), "round trip");
+        RustPlayerData old = RustPlayerData.CODEC.parse(JsonOps.INSTANCE,
+                JsonParser.parseString("{\"thirst\": 8, \"thirst_exhaustion\": 100}")).getOrThrow();
+        checkEquals(0f, old.hydration(), "old save has no saturation");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void oceanAndBeachWaterIsSaltAndEverythingElseIsFresh(TestContext context) {
+        checkEquals(WaterType.SALT, WaterType.ofBiome(true), "ocean or beach");
+        checkEquals(WaterType.FRESH, WaterType.ofBiome(false), "river, lake, swamp...");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void waterContainersAreFullWithoutTheComponent(TestContext context) {
+        WaterContainerItem bottle = (WaterContainerItem) ModItems.FRESH_WATER_BOTTLE;
+        ItemStack stack = new ItemStack(bottle);
+        checkEquals(bottle.capacity(), bottle.amount(stack), "no component = full");
+        stack.set(ModComponents.WATER_AMOUNT, 2);
+        checkEquals(2, bottle.amount(stack), "component = sips left");
+        stack.set(ModComponents.WATER_AMOUNT, 99);
+        checkEquals(bottle.capacity(), bottle.amount(stack), "never above capacity");
+        check(((WaterContainerItem) ModItems.FRESH_WATER_JUG).capacity() > bottle.capacity(), "jugs hold more");
+        checkEquals(ModItems.SALT_WATER_JUG, ModItems.waterContainer(WaterType.SALT, true), "item of a water type");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void everyFillInCreativeGivesAFilledContainer(TestContext context) {
+        BlockPos water = new BlockPos(3, 1, 3);
+        context.setBlockState(water, Blocks.WATER);
+        PlayerEntity player = context.createMockPlayer(GameMode.CREATIVE);
+        player.getAbilities().creativeMode = true;
+        Vec3d above = Vec3d.ofBottomCenter(context.getAbsolutePos(water.up()));
+        player.refreshPositionAndAngles(above.x, above.y, above.z, 0f, 90f);
+
+        WaterType type = WaterType.at(context.getWorld(), context.getAbsolutePos(water));
+        for (boolean jug : new boolean[]{false, true}) {
+            Item empty = jug ? ModItems.EMPTY_JUG : ModItems.EMPTY_BOTTLE;
+            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(empty));
+            for (int fills = 1; fills <= 3; fills++) {
+                empty.use(context.getWorld(), player, Hand.MAIN_HAND);
+                checkEquals(fills, player.getInventory().count(ModItems.waterContainer(type, jug)),
+                        "filled containers, jug = " + jug);
+            }
+            checkEquals(empty, player.getMainHandStack().getItem(), "creative keeps the empty container");
+        }
         context.complete();
     }
 }

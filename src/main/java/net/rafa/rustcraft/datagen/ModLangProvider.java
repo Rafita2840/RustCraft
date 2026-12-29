@@ -45,6 +45,15 @@ public class ModLangProvider extends FabricLanguageProvider {
         item(builder, added, ModItems.BLUEPRINT_STAIRS, "Blueprint (Stairs)");
         item(builder, added, ModItems.BLUEPRINT_WALL, "Blueprint (Wall)");
 
+        item(builder, added, ModItems.EMPTY_BOTTLE, "Empty Bottle");
+        item(builder, added, ModItems.EMPTY_JUG, "Empty Jug");
+        item(builder, added, ModItems.FRESH_WATER_BOTTLE, "Fresh Water Bottle");
+        item(builder, added, ModItems.SALT_WATER_BOTTLE, "Salt Water Bottle");
+        item(builder, added, ModItems.PURIFIED_WATER_BOTTLE, "Purified Water Bottle");
+        item(builder, added, ModItems.FRESH_WATER_JUG, "Fresh Water Jug");
+        item(builder, added, ModItems.SALT_WATER_JUG, "Salt Water Jug");
+        item(builder, added, ModItems.PURIFIED_WATER_JUG, "Purified Water Jug");
+
         item(builder, added, ModItems.HAZMAT_SUIT_BOOTS, "Hazmat Suit Boots");
         item(builder, added, ModItems.HAZMAT_SUIT_LEGGINGS, "Hazmat Suit Leggings");
         item(builder, added, ModItems.HAZMAT_SUIT_CHESTPLATE, "Hazmat Suit Chestplate");
@@ -83,8 +92,16 @@ public class ModLangProvider extends FabricLanguageProvider {
         builder.add("text.rustcraft.max_out", "Maxed out building!");
         builder.add("text.rustcraft.config_reloaded", "RustCraft config reloaded.");
         builder.add("text.rustcraft.config_reload_failed", "Could not read config/rustcraft.json, see the log. The previous values stay active.");
-        builder.add("text.rustcraft.stats_get", "%s: thirst %s/%s");
+        builder.add("text.rustcraft.stats_get", "%s: thirst %s/%s, hydration saturation %s");
         builder.add("text.rustcraft.stats_thirst_set", "Set thirst of %s to %s");
+
+        // ── Water ──────────────────────────────────────────────
+        builder.add("tooltip.rustcraft.water.fresh", "Fresh water");
+        builder.add("tooltip.rustcraft.water.salt", "Salt water: makes you thirstier");
+        builder.add("tooltip.rustcraft.water.purified", "Purified water");
+        builder.add("tooltip.rustcraft.water.amount", "Sips: %s/%s");
+        builder.add("tooltip.rustcraft.water.empty_container", "Right-click on water to fill.");
+        builder.add("tooltip.rustcraft.water.drink_world", "Sneak + R-Click on water with an empty hand to drink.");
 
         // ── Death messages ─────────────────────────────────────
         builder.add("death.attack.rustcraft.dehydration", "%1$s died of thirst");

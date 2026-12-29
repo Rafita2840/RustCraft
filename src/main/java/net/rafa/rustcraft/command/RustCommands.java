@@ -64,7 +64,8 @@ public final class RustCommands {
         ServerPlayerEntity player = EntityArgumentType.getPlayer(context, "player");
         RustPlayerData data = PlayerStats.get(player);
         context.getSource().sendFeedback(() -> Text.translatable("text.rustcraft.stats_get",
-                player.getDisplayName(), data.thirst(), RustPlayerData.MAX_THIRST).formatted(Formatting.GRAY), false);
+                player.getDisplayName(), data.thirst(), RustPlayerData.MAX_THIRST,
+                String.format("%.1f", data.hydration())).formatted(Formatting.GRAY), false);
         return data.thirst();
     }
 
