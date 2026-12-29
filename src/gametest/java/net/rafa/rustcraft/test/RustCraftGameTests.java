@@ -31,6 +31,7 @@ import net.rafa.rustcraft.item.ModItems;
 import net.rafa.rustcraft.item.custom.WaterContainerItem;
 import net.rafa.rustcraft.thirst.ThirstMath;
 import net.rafa.rustcraft.thirst.WaterType;
+import net.rafa.rustcraft.util.GammaLimit;
 import net.rafa.rustcraft.util.HudLayout;
 import net.rafa.rustcraft.util.ModTags;
 
@@ -155,7 +156,16 @@ public class RustCraftGameTests implements FabricGameTest {
         checkEquals(0, config.thirst.idleDrain, "negative drain is clamped");
         checkEquals(20, config.thirst.startThirst, "start thirst is clamped");
         checkEquals(7, config.thirst.runDrain, "missing option keeps its default");
-        check(config.gamma != null && !config.gamma.forceLow, "missing section gets defaults");
+        check(config.gamma != null && config.gamma.forceLow && config.gamma.maxGamma == 0f, "missing section gets defaults");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+    public void gammaLimitOnlyLowersTheOwnSetting(TestContext context) {
+        checkEquals(0f, GammaLimit.apply(true, 0f, 1f), "bright is limited");
+        checkEquals(0.5f, GammaLimit.apply(true, 0.5f, 15f), "values from outside the slider are limited too");
+        checkEquals(0.2f, GammaLimit.apply(true, 0.5f, 0.2f), "a darker setting is kept");
+        checkEquals(1f, GammaLimit.apply(false, 0f, 1f), "nothing changes while the limit is off");
         context.complete();
     }
 

@@ -52,6 +52,7 @@
   "item.rustcraft.stone": "Stone",
   "item.rustcraft.sulfur": "Sulfur",
   "item.rustcraft.wood": "Wood",
+  "options.rustcraft.gamma_limited": "This server limits brightness to %s%%. Higher settings have no effect here. Your own setting is kept for other worlds.",
   "text.rustcraft.cant_place_stairs": "Can't place stairs in this position!",
   "text.rustcraft.cant_place_wall": "Can't place wall in this position!",
   "text.rustcraft.cant_remove": "Can't remove building!",
