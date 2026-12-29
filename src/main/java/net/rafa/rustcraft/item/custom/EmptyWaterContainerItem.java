@@ -50,7 +50,9 @@ public class EmptyWaterContainerItem extends Item {
                 SoundEvents.ITEM_BOTTLE_FILL, SoundCategory.NEUTRAL, 1.0f, 1.0f);
         world.emitGameEvent(user, GameEvent.FLUID_PICKUP, pos);
         user.incrementStat(Stats.USED.getOrCreateStat(this));
-        return TypedActionResult.success(ItemUsage.exchangeStack(stack, user, filled), world.isClient());
+        // creativeOverride = false: with the vanilla default, creative players only get the filled item when they
+        // don't already have one, so every fill after the first would do nothing
+        return TypedActionResult.success(ItemUsage.exchangeStack(stack, user, filled, false), world.isClient());
     }
 
     @Override
